@@ -36,7 +36,9 @@ def sdf(kind, r, q):
 RAD = J['radius']
 def solve(name, kind, r, d0, c0, ang0, touch, soft=.0011, free=(1, 1, 1, 1, 1, 1), lim=None, wreg=1., thumb=None):
     d0 = np.array(d0, float); x0 = np.concatenate([d0, np.array(c0) * 1e3, ang0]); free = np.array(free, float)
-    lo = np.array([-45, -45, -60, -20, -5] + [-15, -14, 0, 0] * 4 + [-60, -90, -140, -60, -60, -60], float); hi = np.array([60, 60, 60, 60, 85] + [95, 14, 112, 78] * 4 + [60, 30, 20, 60, 60, 60], float); x0 = np.clip(x0, lo + .01, hi - .01)
+    lo = np.array([-45, -45, -60, -20, -5] + [-15, -14, 0, 0] * 4 + [-60, -90, -140, -60, -60, -60], float); hi = np.array([60, 60, 60, 60, 85] + [95, 14, 112, 78] * 4 + [60, 30, 20, 60, 60, 60], float); 
+    for i, (l, h) in (lim or {}).items(): lo[i], hi[i] = l, h      # tighter joint limits for this grip
+    x0 = np.clip(x0, lo + .01, hi - .01)
     fing = [[(CH[f][i], CH[f][i + 1]) for i in range(1, len(CH[f]) - 1)] for f in F]; groups = [np.where(dom == k)[0] for k in touch]
     def parts(x, p=ps, j=js, w=ws):
         M, T = fk(x[:25 - 4]); s = skin(M, p, j, w); a = np.radians(x[24:27]); O = ry(a[1]) @ rx(a[0]) @ rz(a[2]); c = x[21:24] / 1e3; return sdf(kind, r, (s - c) @ O), T, M
@@ -62,7 +64,7 @@ out = {}
 if __name__ == '__main__':
     fist = [12, 8, 0, 22, 30] + [62, 0, 78, 48] * 4
     out['rim'] = solve('rim', 'torus', .0145, fist, [0, -.034, -.076], [0, 17, -8], {**allf, CH['middle'][0]: .8, CH['index'][0]: .5, CH['pinky'][0]: .6}, wreg=.8, thumb=[1.5, -.45, .9])
-    out['bottle'] = solve('bottle', 'cyl', .0312, [-10, 34, -6, 14, 30] + [48, 0, 52, 34] * 4, [0, -.053, -.075], [0, 10, -6], {**allf, CH['middle'][0]: .8, CH['index'][0]: .4, CH['pinky'][0]: .5}, wreg=.6, thumb=[.55, -.42, .9])
+    out['bottle'] = solve('bottle', 'cyl', .0312, [20, 30, -15, 20, 25] + [48, 0, 52, 34] * 4, [0, -.050, -.072], [0, 8, -6], {**allf, CH['middle'][0]: .9, CH['index'][0]: .7, CH['pinky'][0]: .6, CH['thumb'][1]: .9}, free=(0, 1, 1, 1, 1, 1), thumb=[1, -.55, .85], lim={0: (-30, 40), 1: (-30, 40), 2: (-35, 35), 3: (-5, 38), 4: (0, 48), 25: (-5, 14)})   # a full hand round the body, thumb across the front
     out['knob'] = solve('knob', 'sphere', .027, [6, 14, 10, 12, 18] + [38, 0, 42, 26] * 4, [.004, -.047, -.082], [0, 0, 0], {**bones(('index', 2, .8), ('index', 3, 1), ('middle', 2, .8), ('middle', 3, 1), ('ring', 3, .8), ('thumb', 2, 1)), CH['middle'][0]: .8}, free=(1, 1, 1, 0, 0, 0))
     out['pull'] = solve('pull', 'sphere', .018, [16, 6, 16, 18, 30] + [46, 0, 56, 34] * 4, [.022, -.048, -.115], [0, 0, 0], bones(('index', 3, 1.2), ('middle', 3, 1.2), ('index', 2, .6), ('thumb', 2, 1.4)), free=(1, 1, 1, 0, 0, 0))
     out['relax'] = dict(kind='none', r=0, j=[4, 4, 4, 10, 14] + [16, 1, 24, 14, 20, 0, 28, 17, 25, 0, 32, 20, 30, -3, 34, 22], c=[0, -.05, -.08], a=[0, 0, 0]); out['open'] = dict(kind='none', r=0, j=[-6, -2, 0, 2, 6] + [6, 3, 14, 8, 8, 0, 16, 9, 10, -2, 18, 10, 12, -6, 20, 12], c=[0, -.05, -.08], a=[0, 0, 0])

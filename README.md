@@ -7,7 +7,7 @@
 | W A S D or arrows | Drive and steer |
 | Space | Brake |
 | M | Mower deck |
-| B | Pick up or put away the bottle |
+| B | Pick up or put away the bottle. While it is in his hand, the driver takes a sip or two every 10 seconds |
 | P | Pause, graphics quality and frame rate |
 
 Phones get on-screen controls. Run `LAWN.selfTest()` in the browser console to check terrain, deck alignment, mowing count, physics and hand contact.
