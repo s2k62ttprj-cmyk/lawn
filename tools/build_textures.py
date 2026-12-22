@@ -39,9 +39,10 @@ for i, (x0, y0, x1, y1) in enumerate([(205, 762, 485, 902), (585, 768, 785, 878)
 from scipy import ndimage as nd
 m = at[..., 3] > 100; ix = nd.distance_transform_edt(~m, return_distances=False, return_indices=True); at[..., :3] = at[..., :3][ix[0], ix[1]]; Image.fromarray(at).save(f'{OUT}/tufts.webp', quality=76, method=6); print('tuft mean', at[m][:, :3].mean(0))
 
-# sky: upper half of the panorama, stored as sqrt(radiance / 4); the sun disc is clamped and handled by the directional light
-s = hdr(f'{SRC}/evening4.hdr'); H, W = s.shape[:2]; L = s @ np.array([.2126, .7152, .0722], 'f4'); y, x = np.unravel_index(L.argmax(), L.shape); el = 90 - (y + .5) / H * 180; az = (x + .5) / W * 360
-m = L > np.percentile(L, 99.99); print('sun elevation', round(el, 2), 'azimuth', round(az, 2), 'max', L.max(), 'median', np.median(L[:H // 2]), 'horizon', s[H // 2 - 12:H // 2 - 2].mean((0, 1)), 'zenith', s[:200].mean((0, 1)))
-up = np.roll(s[:H // 2], W // 2 - x, axis=1)      # sun now sits at u = .5
-g = np.median(L[:H // 2]); up = up / g * .42; up = np.asarray(np.stack([np.asarray(Image.fromarray(up[..., c]).resize((2048, 512), Image.BOX)) for c in range(3)], 2)); save(np.sqrt(np.clip(up / 4, 0, 1)), 'sky', 82)
-h = up[-10:-2].mean(0); print('horizon at sun', h[1000:1048].mean(0), 'away', np.vstack([h[:24], h[-24:]]).mean(0), 'side', h[500:548].mean(0), 'mean sky', up.mean((0, 1)))
+# sky: upper half of the panorama, stored as sqrt(radiance / 4). Rows run as sqrt(elevation), which spends more of them on
+# the clouds near the horizon. The sun disc is clamped and handled by the directional light.
+s = hdr(f'{SRC}/evening_estate.hdr'); H, W = s.shape[:2]; L = s @ np.array([.2126, .7152, .0722], 'f4'); y, x = np.unravel_index(L.argmax(), L.shape)
+print('sun elevation', round(90 - (y + .5) / H * 180, 2), 'max', L.max(), 'median', np.median(L[:H // 2]))
+up = np.roll(s[:H // 2], W // 2 - x, axis=1) / np.median(L[:H // 2]) * .42      # sun now sits at u = .5
+v = 1 - (np.arange(512) + .5) / 512; row = np.clip((1 - v * v) * (H // 2) - .5, 0, H // 2 - 1.001); a = row.astype(int); f = (row - a)[:, None, None]; up = up[a] * (1 - f) + up[a + 1] * f
+save(np.sqrt(np.clip(up / 4, 0, 1)), 'sky', 84); print('horizon', up[-20:].mean((0, 1)), 'mean sky', up.mean((0, 1)))
