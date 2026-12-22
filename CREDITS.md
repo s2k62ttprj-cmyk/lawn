@@ -27,3 +27,7 @@ FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS
 OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
 WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
 OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## Coca-Cola wordmark
+
+`assets/coke.json` is the outline of the Coca-Cola logo from Wikimedia Commons (`File:Coca-Cola logo.svg`). Coca-Cola is a registered trademark of The Coca-Cola Company. This is a non-commercial hobby project with no connection to, or endorsement by, the company. Replace the artwork before any commercial use.
