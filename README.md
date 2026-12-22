@@ -7,7 +7,7 @@
 | W A S D or arrows | Drive and steer |
 | Space | Brake |
 | M | Mower deck |
-| B | Pick up or put away the bottle. While it is in his hand, the driver takes a sip or two every 10 seconds |
+| B | Pick up or put away the bottle. While it is in his hand, the driver takes a sip or two every 12 seconds |
 | P | Pause, graphics quality and frame rate |
 
 The lawn belongs to a mansion estate. About 60% of it starts as short grass or bare earth, and the tall patches (gold on the map) are what there is to mow. Fountains, gardens and the drive all stand outside the fence.

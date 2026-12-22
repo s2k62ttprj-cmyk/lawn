@@ -31,7 +31,7 @@ Textures, sky and tree: Poly Haven (polyhaven.com), CC0.
 -->
 <meta charset="utf-8">
 <title>Golden Acre</title>
-<meta name="claude:search" content="Golden Acre is a first-person 3D lawn mowing game. The player drives a vintage red tractor around the grounds of a grand mansion estate at golden hour, with fountains, gardens and rolling hills, and mows patches of tall grass into stripes. It has photorealistic hands, clothing, grass and trees, live gauges, a wristwatch, a pale lager with lime that the driver sips every ten seconds, engine sound, and keyboard or touch controls, plus graphics quality and frame rate options. A tractor mowing simulator for desktop and iPhone.">
+<meta name="claude:search" content="Golden Acre is a first-person 3D lawn mowing game. The player drives a vintage red tractor around the grounds of a grand mansion estate at golden hour, with fountains, gardens and rolling hills, and mows patches of tall grass into stripes. It has photorealistic hands, clothing, grass and trees, live gauges, a wristwatch, a pale lager with lime that the driver sips every twelve seconds, engine sound, and keyboard or touch controls, plus graphics quality and frame rate options. A tractor mowing simulator for desktop and iPhone.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1139,11 +1139,11 @@ const driver = {
   toggleBottle() { D.want = !D.want; toast(D.want ? 'Bottle in hand' : 'Both hands on the wheel'); if (armR.busy) return; if (D.want && !D.held) this.pick(); },
   deck() { D.ptoTo = S.deck ? 1 : 0; D.glanceTo = 1; const back = () => { D.glanceTo = 0; armL.go(rimGrip(armL, REST), .38); }; if (armL.next === ptoGrip || armL.grip === ptoGrip) return; armL.go(ptoGrip, .30, () => setTimeout(back, 190), .035); },
   shift() { if (armR.busy || D.held || !armR.grip.rim || D.shiftT < 2.2 || state !== 'play') return; D.shiftT = 0; armR.go(knobGrip, .30, () => setTimeout(() => armR.go(rimGrip(armR, REST), .38), 170), .04); },
-  sip(dt) { // every ten seconds with the bottle in hand: up to the lips, one or two swallows, back down; an empty is swapped for a full one
+  sip(dt) { // every twelve seconds with the bottle in hand: up to the lips, one or two swallows, back down; an empty is swapped for a full one
     const free = D.held && D.want && D.lift >= 1 && state === 'play' && !armR.busy, ok = free && Math.abs(look.x) < .9 && look.y > -.6; if (free) D.sipT += dt;
-    if (!D.sips && ok && !D.sipL && !D.swap && D.sipT >= 10) { D.sipT = 0; D.sips = Math.random() < .5 ? 1 : 2; D.sipP = 0; } if (D.sips && !ok) D.sips = 0;
-    let tip = 0; if (D.sips && D.sipL >= 1) { D.sipP += dt; tip = D.sipP < .95 ? 1 : 0; if (tip && D.tip >= 1) { D.beer = Math.max(DRY, D.beer - dt * .0055); D.gulp += dt; if (D.gulp > .27) { D.gulp = 0; audio.gulp(); } } if (D.sipP > 1.35) { D.sipP = 0; D.sips--; } }
-    D.tip = clamp(D.tip + (tip ? dt / .32 : -dt / .28), 0, 1); D.sipL = clamp(D.sipL + (D.sips ? dt / .95 : D.tip ? 0 : -dt / .9), 0, 1);
+    if (!D.sips && ok && !D.sipL && !D.swap && D.sipT >= 12) { D.sipT = 0; D.sips = Math.random() < .5 ? 1 : 2; D.sipP = 0; } if (D.sips && !ok) D.sips = 0;
+    let tip = 0; if (D.sips && D.sipL >= 1) { D.sipP += dt; tip = D.sipP < 1.2 ? 1 : 0; if (tip && D.tip >= 1) { D.beer = Math.max(DRY, D.beer - dt * .0043); D.gulp += dt; if (D.gulp > .36) { D.gulp = 0; audio.gulp(); } } if (D.sipP > 1.75) { D.sipP = 0; D.sips--; } }
+    D.tip = clamp(D.tip + (tip ? dt / .42 : -dt / .36), 0, 1); D.sipL = clamp(D.sipL + (D.sips ? dt / 1.25 : D.tip ? 0 : -dt / 1.15), 0, 1);
     if (free && !D.sips && !D.sipL && D.beer <= DRY + .002) D.swapTo = 1; D.swap = clamp(D.swap + (D.swapTo ? dt : -dt) / .8, 0, 1); if (D.swap >= 1) { D.swapTo = 0; D.beer = FULL; } },
   update(dt, turn) {
     D.turnV = damp(D.turnV, (turn - D.turn) / Math.max(dt, .004), 12, dt); for (const a of [armL, armR]) if (a.busy && a.grip && a.grip.rim && a.t > .16) a.grip.phi += a.side * (turn - D.turn); D.turn = turn; /* a hand that has let go no longer follows the rim */ D.shiftT += dt; D.still = Math.abs(D.turnV) < .12 ? D.still + dt : 0; D.glance = damp(D.glance, D.glanceTo, 7, dt);
